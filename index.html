@@ -426,6 +426,15 @@
     .contactphoto { grid-column: 1; grid-row: 2; width: min(260px, 78%); justify-self: center; }
     .contact footer { grid-row: 3; }
   }
+
+  .thumb.thumb-jewelry { object-fit: cover; object-position: left top; }
+  @media (max-width: 760px) {
+    .thumb.thumb-jewelry { aspect-ratio: 1362 / 758; }
+  }
+  @media (min-width: 761px) {
+    .thumb.thumb-jewelry { height: auto; aspect-ratio: 1362 / 758; }
+  }
+
 </style>
 </head>
 <body>
@@ -523,7 +532,7 @@
           <div class="num">03</div>
           <h3>香港高端珠宝品牌</h3>
           <p>红人营销与内容营销。小红书红人与广告投放，Facebook、Instagram 官号运营与广告投放。</p>
-          <img class="thumb" src="assets/jewelry-card.png" alt="香港高端珠宝品牌">
+          <img class="thumb thumb-jewelry" src="assets/jewelry-card-trim.png" alt="香港高端珠宝品牌">
         </a>
       </div>
     </div>
