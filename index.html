@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siran 荆心悦</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  html, body { background: #f8f8fb; }
+  body {
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    color: #141414;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* pale cloud background */
+  #bg {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    display: block;
+  }
+  #dots {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("assets/film-grain.png");
+    background-size: 320px 320px;
+    opacity: .72;
+    mix-blend-mode: multiply;
+  }
+
+  /* nav */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 26px 56px 22px;
+    transition: background .3s, box-shadow .3s, padding .3s;
+  }
+  .nav.scrolled {
+    padding-top: 18px; padding-bottom: 16px;
+    background: rgba(248,248,251,.985);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgba(120,124,150,.10);
+  }
+  .brand { font-size: 17px; font-weight: 500; letter-spacing: .02em; }
+  .brand span { color: #8a8a90; font-weight: 400; margin-left: 8px; }
+  .links { display: flex; gap: 34px; font-size: 15px; color: #3a3a3e; }
+  .links a:hover { color: #141414; }
+
+  /* hero */
+  .hero-track { position: relative; height: 280vh; z-index: 2; }
+  .hero {
+    position: sticky; top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  h1 {
+    position: absolute; top: 10.5vh; left: 0; right: 0;
+    text-align: center; z-index: 5;
+    font-size: clamp(40px, 3.9vw, 58px);
+    font-weight: 500; line-height: 1.28;
+    letter-spacing: .01em;
+    font-style: normal;
+  }
+  .hint {
+    position: absolute; left: 0; right: 0; top: 28.5vh;
+    text-align: center; font-size: 13px; color: #8a8a90; z-index: 5;
+    letter-spacing: .06em;
+  }
+  .ring {
+    position: absolute;
+    left: 50%; top: 55%;
+    width: min(460px, 51vh); height: min(460px, 51vh);
+    transform: translate(-50%, -45.5%);
+    z-index: 3;
+  }
+  .ring svg { width: 100%; height: 100%; display: block; }
+  .lens-photo {
+    position: absolute;
+    left: 50%; top: 55%;
+    width: min(250px, 27.8vh); height: min(250px, 27.8vh);
+    transform: translate(-50%, -42%);
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 2;
+    background: #e6e6ea;
+    box-shadow: inset 0 0 0 6px #f4f5f7;
+  }
+  .lens-photo img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  .lens-photo img.on { opacity: 1; }
+
+  .film {
+    position: absolute;
+    left: -80px; right: -80px;
+    bottom: 22px;
+    height: 180px;
+    background: #171717;
+    z-index: 4;
+    transform: rotate(-3deg);
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(30,30,50,.16);
+  }
+  .holes {
+    position: absolute; left: 0; right: 0; height: 16px;
+    background-image: radial-gradient(circle, #f4f4f6 3.4px, transparent 3.8px);
+    background-size: 24px 16px;
+    background-position: 8px 4px;
+  }
+  .holes.top { top: 6px; }
+  .holes.bot { bottom: 6px; }
+  .track {
+    position: absolute; left: 0; top: 33px;
+    display: flex; gap: 18px;
+    will-change: transform;
+  }
+  .frame {
+    width: 290px; height: 114px;
+    overflow: hidden; position: relative;
+    background: #111; border-radius: 2px;
+    flex: 0 0 290px;
+  }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame .fcap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 12px 8px;
+    background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0));
+    color: #fff;
+  }
+  .frame .fcap b { display: block; font-weight: 500; font-size: 14px; }
+  .frame .fcap i { display: block; font-style: normal; font-size: 11.5px; opacity: .86; margin-top: 1px; letter-spacing: .02em; }
+
+  /* sections */
+  main { position: relative; z-index: 3; }
+  section { padding: 104px 72px; position: relative; }
+  .wrap { max-width: 1296px; margin: 0 auto; }
+  .label { font-size: 13px; letter-spacing: .18em; color: #7a7a84; margin-bottom: 16px; }
+  h2 { font-size: 40px; font-weight: 500; letter-spacing: .01em; }
+
+  #about { padding-top: 112px; }
+  .rows { margin-top: 36px; border-top: 1px solid rgba(90,94,120,.16); }
+  .workrow {
+    display: grid;
+    grid-template-columns: 72px 1.05fr 1.45fr 260px;
+    gap: 32px;
+    align-items: center;
+    padding: 30px 0;
+    border-bottom: 1px solid rgba(90,94,120,.16);
+  }
+  .num { font-size: 14px; color: #8a8a94; letter-spacing: .08em; }
+  .workrow h3 { font-size: 28px; font-weight: 500; }
+  .workrow p { font-size: 16px; color: #55555e; line-height: 1.7; }
+  .thumb {
+    width: 260px; height: 150px; object-fit: cover; border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(40,44,70,.12);
+    display: block;
+  }
+
+  .capgrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 40px;
+  }
+  .cap {
+    position: relative;
+    background: rgba(255,255,255,.52);
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 18px;
+    padding: 28px 26px 30px;
+    min-height: 150px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(60,64,100,.05);
+    transition: transform .28s ease, background .28s ease, box-shadow .28s ease;
+  }
+  .cap::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(1.08);
+    transition: opacity .32s ease, transform .38s cubic-bezier(.2,.8,.2,1);
+    background:
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) left top / 18px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) left top / 1.5px 18px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) right top / 18px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) right top / 1.5px 18px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) left bottom / 18px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) left bottom / 1.5px 18px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) right bottom / 18px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.62), rgba(78,84,118,.62)) right bottom / 1.5px 18px no-repeat;
+  }
+  .cap:hover, .cap.focus-demo {
+    transform: translateY(-8px) scale(1.07);
+    background: rgba(255,255,255,.9);
+    box-shadow: 0 22px 48px rgba(70,76,120,.16);
+    z-index: 2;
+  }
+  .cap:hover::before, .cap.focus-demo::before { opacity: 1; transform: scale(1); }
+  .cap .i { font-size: 12px; color: #8a8a94; letter-spacing: .1em; }
+  .cap h3 { margin-top: 18px; font-size: 22px; font-weight: 500; }
+  .cap p { margin-top: 8px; font-size: 14px; color: #66666f; line-height: 1.5; }
+
+  .aboutgrid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 64px;
+    margin-top: 32px;
+  }
+  .aboutgrid > div > p { font-size: 20px; line-height: 1.85; color: #34343a; max-width: 640px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .chip {
+    border: 1px solid rgba(90,94,120,.22);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    color: #3a3a40;
+    background: rgba(255,255,255,.45);
+  }
+  .sidebox { border-left: 1px solid rgba(90,94,120,.2); padding-left: 36px; }
+  .sidebox h3 { font-size: 16px; font-weight: 500; margin-bottom: 12px; }
+  .sidebox p { font-size: 16px; line-height: 1.7; color: #55555e; }
+
+  /* personal */
+  .personalgrid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 18px;
+    margin-top: 40px;
+    align-items: stretch;
+  }
+  .hobbies { margin-top: 8px; }
+  .hobby { padding: 16px 0 4px; }
+  .hobby + .hobby { border-top: 1px solid rgba(90,94,120,.14); margin-top: 8px; }
+  .hobby h3 { margin-top: 0; font-size: 20px; }
+  .hobby p { margin-top: 6px; }
+  .pcard {
+    background: rgba(255,255,255,.52);
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 18px;
+    padding: 30px 30px 32px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(60,64,100,.05);
+  }
+  .pcard .i { font-size: 12px; color: #8a8a94; letter-spacing: .1em; }
+  .pcard h3 { margin-top: 18px; font-size: 22px; font-weight: 500; }
+  .pcard p { margin-top: 10px; font-size: 16px; color: #55555e; line-height: 1.75; }
+  .pcard .chips { margin-top: 20px; }
+
+  .contact { padding-bottom: 190px; }
+  .contact .panel {
+    max-width: 1296px; margin: 0 auto;
+    border-radius: 28px;
+    padding: 72px 72px 40px;
+    background: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 50px rgba(60,64,100,.07);
+  }
+  .contact h2 { font-size: 48px; }
+  .contact .panel > p { margin-top: 18px; color: #55555e; font-size: 18px; }
+  .ways { display: flex; gap: 14px; margin-top: 36px; }
+  .ways a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ways span, .ways a {
+    border: 1px solid #1c1c20;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 15px;
+  }
+  footer {
+    display: flex; justify-content: space-between;
+    margin-top: 72px; padding-top: 22px;
+    border-top: 1px solid rgba(90,94,120,.18);
+    color: #7a7a84; font-size: 13px;
+  }
+  /* narrow screens: stack columns and tighten spacing only */
+  @media (max-width: 760px) {
+    .nav { padding: 16px 20px 14px; }
+    .nav.scrolled { padding-top: 12px; padding-bottom: 11px; }
+    .brand { font-size: 15px; }
+    .brand span { margin-left: 5px; }
+    .links { gap: 13px; font-size: 13px; }
+    section { padding: 72px 22px; }
+    #about { padding-top: 80px; }
+    h2 { font-size: 32px; }
+    .aboutgrid { grid-template-columns: 1fr; gap: 30px; margin-top: 24px; }
+    .aboutgrid > div > p { font-size: 17px; line-height: 1.8; }
+    .sidebox { border-left: 0; border-top: 1px solid rgba(90,94,120,.2); padding: 24px 0 0; }
+    .workrow { grid-template-columns: 1fr; gap: 12px; padding: 24px 0; }
+    .workrow h3 { font-size: 24px; }
+    .thumb { width: 100%; height: auto; aspect-ratio: 26 / 15; }
+    .capgrid { grid-template-columns: 1fr; margin-top: 28px; }
+    .cap { min-height: 0; padding: 24px 22px 26px; }
+    .personalgrid { grid-template-columns: 1fr; margin-top: 28px; }
+    .contact { padding-bottom: 96px; }
+    .contact .panel { padding: 40px 24px 28px; border-radius: 22px; }
+    .contact h2 { font-size: 36px; }
+    .ways { flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 8px; margin-top: 48px; }
+  }
+  /* screenshot-only overview: collapse the hero scroll runway */
+  body.overview .hero-track { height: 100vh; }
+  body.overview .hero { position: relative; }
+
+  .workrow { position: relative; }
+  .hp {
+    position: fixed; z-index: 40; width: 348px;
+    background: rgba(255,255,255,.96); border-radius: 18px;
+    padding: 14px 14px 16px;
+    box-shadow: 0 24px 60px rgba(50,54,90,.18);
+    pointer-events: none;
+    opacity: 0; transform: translateY(10px) scale(.98);
+    transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .hp.on { opacity: 1; transform: none; }
+  .hp img { width: 100%; height: 196px; object-fit: cover; border-radius: 12px; display: block; }
+  .hp .k { margin: 14px 6px 0; font-size: 12px; letter-spacing: .12em; color: #7a7a84; }
+  .hp b { display: block; margin: 6px 6px 0; font-size: 20px; font-weight: 500; }
+  .hp .role { margin: 8px 6px 0; font-size: 14px; line-height: 1.6; color: #3c3c44; }
+  .hp .facts { display: flex; gap: 10px; margin: 14px 6px 0; }
+  .hp .facts div { flex: 1; background: rgba(244,245,252,.9); border-radius: 12px; padding: 10px 12px; }
+  .hp .facts strong { display: block; font-size: 20px; font-weight: 500; line-height: 1.3; padding: 2px 4px 2px 0;
+    background: linear-gradient(100deg,#3f63e6,#8a5cf0 55%,#d9488f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hp .facts span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: #55555e; }
+  .hp .go { display: block; margin: 12px 6px 0; font-size: 13px; color: #2c3148; }
+  .hp::before { content: ""; position: absolute; inset: 8px; pointer-events: none;
+    background:
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) left top / 16px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) left top / 1.5px 16px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) right top / 16px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) right top / 1.5px 16px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) left bottom / 16px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) left bottom / 1.5px 16px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) right bottom / 16px 1.5px no-repeat,
+      linear-gradient(rgba(78,84,118,.55), rgba(78,84,118,.55)) right bottom / 1.5px 16px no-repeat; }
+  @media (max-width: 900px) { .hp { display: none; } }
+
+
+  /* t133 preview: personal photos */
+  .lifestrip {
+    position: relative;
+    margin: 28px -14px 0;
+    padding: 24px 12px;
+    background: #1b1b1d;
+    border-radius: 4px;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 16px 34px rgba(30,30,50,.16);
+  }
+  .lifestrip .lifeholes {
+    position: absolute; left: 0; right: 0; height: 12px;
+    background-image: radial-gradient(circle, #f4f4f6 2.8px, transparent 3.1px);
+    background-size: 20px 12px;
+    background-position: 7px 3px;
+  }
+  .lifestrip .lifeholes.top { top: 6px; }
+  .lifestrip .lifeholes.bot { bottom: 6px; }
+  .lifeframes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .lifeframes img {
+    width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block;
+    border-radius: 2px;
+  }
+  .focuscard { display: flex; flex-direction: column; }
+  .focusphoto {
+    position: relative;
+    margin-top: 26px;
+    flex: 1 1 auto;
+    min-height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e6e6ea;
+  }
+  .focusphoto img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    object-position: 50% 46%;
+    display: block;
+  }
+  .contact .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 64px;
+    align-items: center;
+  }
+  .contactcopy { grid-column: 1; }
+  .contact .panel p { margin-top: 18px; color: #55555e; font-size: 18px; }
+  .contactphoto {
+    grid-column: 2; grid-row: 1;
+    position: relative;
+    padding: 12px 12px 44px;
+    background: #fff;
+    border-radius: 3px;
+    transform: rotate(2deg);
+    box-shadow: 0 18px 40px rgba(40,42,70,.16);
+  }
+  .contactphoto img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
+    display: block;
+  }
+  .contact footer { grid-column: 1 / -1; }
+
+  @media (max-width: 760px) {
+    .pcard { padding: 26px 22px 26px; }
+    .lifestrip { margin: 22px -8px 0; padding: 18px 8px; }
+    .lifestrip .lifeholes { height: 9px; background-size: 15px 9px; background-image: radial-gradient(circle, #f4f4f6 2px, transparent 2.3px); background-position: 5px 2.5px; }
+    .lifestrip .lifeholes.top { top: 4.5px; }
+    .lifestrip .lifeholes.bot { bottom: 4.5px; }
+    .lifeframes { gap: 6px; }
+    .focusphoto { min-height: 0; aspect-ratio: 4 / 5; }
+    .contact .panel { grid-template-columns: 1fr; row-gap: 36px; }
+    .contactphoto { grid-column: 1; grid-row: 2; width: min(260px, 78%); justify-self: center; }
+    .contact footer { grid-row: 3; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="dots" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">Siran<span>荆心悦</span></a>
+  <nav class="links">
+    <a href="#about">关于</a>
+    <a href="#works">作品</a>
+    <a href="#caps">能力</a>
+    <a href="#personal">个人</a>
+    <a href="#contact">联系</a>
+  </nav>
+</header>
+
+<div class="hero-track" id="top">
+  <div class="hero">
+    <h1>从产品出发做洞察，<br>从生意出发做营销。</h1>
+    <div class="hint" id="hint">滚动，对焦环从产品转到生意</div>
+
+    <div class="lens-photo">
+      <img class="lensimg" src="assets/laneige-card.png" alt="">
+      <img class="lensimg" src="assets/wiggle-wide.png" alt="">
+      <img class="lensimg" src="assets/jewelry-card.png" alt="">
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 460 460">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4a4a4a"/>
+            <stop offset="0.45" stop-color="#1a1a1a"/>
+            <stop offset="1" stop-color="#3d3d3d"/>
+          </linearGradient>
+        </defs>
+        <path d="M230 16 a214 214 0 1 1 0 428 a214 214 0 1 1 0 -428 Z M230 98 a132 132 0 1 0 0 264 a132 132 0 1 0 0 -264 Z" fill="url(#metal)" fill-rule="evenodd"/>
+        <circle cx="230" cy="230" r="168" fill="none" stroke="#2a2a2a" stroke-width="16"/>
+        <circle cx="230" cy="230" r="132" fill="none" stroke="#c9d0d6" stroke-width="2"/>
+        <g class="rotor" id="rotor"><g id="ticks"></g></g>
+      </svg>
+    </div>
+
+    <div class="film">
+      <div class="holes top"></div>
+      <div class="holes bot"></div>
+      <div class="track" id="track"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="about">
+    <div class="wrap">
+      <div class="label">关于</div>
+      <h2>关于我</h2>
+      <div class="aboutgrid">
+        <div>
+          <p>荆心悦，Siran。从事市场营销，从消费者洞察与本地定位出发，把品牌主张落到整合传播、创作者内容和购买路径上。覆盖新品上市、整合传播、创作者内容与广告投放，并以项目负责人的角色协调设计、技术与供应商，把方案推进到上线。</p>
+          <div class="chips">
+            <div class="chip">中文</div>
+            <div class="chip">英文</div>
+            <div class="chip">粤语</div>
+          </div>
+        </div>
+        <div class="sidebox">
+          <h3>经历</h3>
+          <p>香港石敢当公司项目专员、两年<br>服务国际美妆大牌和快消等客户</p>
+          <h3 style="margin-top:26px">教育</h3>
+          <p>香港都会大学 · 学士<br>应用心理学与工商管理（双学位）</p>
+          <p style="margin-top:10px">布里斯托大学 · 硕士<br>市场营销</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="works" id="works">
+    <div class="wrap">
+      <div class="label">作品</div>
+      <h2>精选案例</h2>
+      <div class="rows">
+        <a class="workrow" href="laneige.html" data-pop="laneige">
+          <div class="num">01</div>
+          <h3>兰芝 Glaze Craze</h3>
+          <p>新品上市整合营销。香港消费者洞察、本地定位与上市节奏。</p>
+          <img class="thumb" src="assets/laneige-card.png" alt="兰芝 Glaze Craze">
+        </a>
+        <a class="workrow" href="wiggle.html" data-pop="wiggle">
+          <div class="num">02</div>
+          <h3>Wiggle Wiggle 快闪</h3>
+          <p>Campaign 战役全案。整体传播策划，以及线上互动与创作者内容。</p>
+          <img class="thumb" src="assets/wiggle-wide.png" alt="Wiggle Wiggle 快闪">
+        </a>
+        <a class="workrow" href="jewelry.html" data-pop="jewelry">
+          <div class="num">03</div>
+          <h3>香港高端珠宝品牌</h3>
+          <p>红人营销与内容营销。小红书红人与广告投放，Facebook、Instagram 官号运营与广告投放。</p>
+          <img class="thumb" src="assets/jewelry-card.png" alt="香港高端珠宝品牌">
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="caps">
+    <div class="wrap">
+      <div class="label">能力</div>
+      <h2>我能带来什么</h2>
+      <div class="capgrid">
+        <div class="cap"><div class="i">01</div><h3>整合战役与体验路径</h3><p>负责 Wiggle Wiggle 快闪的整体传播策划，把线上互动与创作者内容接到到店。</p></div>
+        <div class="cap"><div class="i">02</div><h3>新品上市与本地化</h3><p>参与兰芝香港消费者研究，完成本地定位、卖点排序和信息层级，并规划分阶段上市。</p></div>
+        <div class="cap"><div class="i">03</div><h3>创作者与内容营销</h3><p>全流程负责 10 个以上 KOL 项目。快闪期间触达 100+ 名创作者，其中 70+ 名到店发布。</p></div>
+        <div class="cap"><div class="i">04</div><h3>付费投放与内容测试</h3><p>为香港高端珠宝品牌运营 Facebook、Instagram 官号并做广告投放，同时推进小红书红人营销与广告投放。</p></div>
+        <div class="cap"><div class="i">05</div><h3>跨团队项目推进</h3><p>以项目负责人的角色协调实习生、设计、技术、客户与供应商，对交付负责。</p></div>
+        <div class="cap"><div class="i">06</div><h3>数据复盘</h3><p>使用 GA4 复盘网站与活动表现，并对项目成本做分项追踪与复盘。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="personal">
+    <div class="wrap">
+      <div class="label">个人</div>
+      <h2>兴趣与关注方向</h2>
+      <div class="personalgrid">
+        <div class="pcard">
+          <div class="i">兴趣</div>
+          <div class="hobbies">
+            <div class="hobby">
+              <h3>音乐</h3>
+              <p>喜欢听抒情芭乐、R&amp;B 和 K-pop，从小学习三种乐器。</p>
+            </div>
+            <div class="hobby">
+              <h3>摄影</h3>
+              <p>喜欢用胶片记录生活。</p>
+            </div>
+            <div class="hobby">
+              <h3>旅游</h3>
+              <p>去过 10 多个国家，喜欢独自旅行，也喜欢感受不同国家的文化。</p>
+            </div>
+          </div>
+          <div class="lifestrip" aria-hidden="false">
+            <div class="lifeholes top"></div>
+            <div class="lifeframes">
+              <img src="assets/life-harbor.jpg" alt="雪山下的港口与船只">
+              <img src="assets/life-redhouse.jpg" alt="雪地里的红色木屋">
+              <img src="assets/life-park.jpg" alt="绿树成荫的公园">
+            </div>
+            <div class="lifeholes bot"></div>
+          </div>
+        </div>
+        <div class="pcard focuscard">
+          <div class="i">关注方向</div>
+          <h3>深圳优先，其次香港</h3>
+          <p>科技、消费电子或智能硬件公司的数字营销与整合营销，同时关注产品营销（PMM）与 GTM 方向。</p>
+          <figure class="focusphoto"><img src="assets/focus-360-person.jpg" alt="户外使用 360 相机" style="object-position: 50% 38%;"></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="panel">
+      <div class="contactcopy">
+      <div class="label">联系</div>
+      <h2>联系我</h2>
+      <p>合作、职位和项目，都可以从这里开始。</p>
+      <div class="ways">
+        <a href="mailto:jingxinyueapp@gmail.com">jingxinyueapp@gmail.com</a>
+        <a href="https://www.linkedin.com/in/xinyuejingsiran" target="_blank" rel="noopener">www.linkedin.com/in/xinyuejingsiran</a>
+      </div>
+      </div>
+      <figure class="contactphoto"><img src="assets/life-portrait.jpg" alt="荆心悦"></figure>
+      <footer>
+        <div>Siran 荆心悦</div>
+        <div>关于 · 作品 · 能力 · 个人 · 联系</div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- focus ring ticks ---------- */
+(function () {
+  const labels = [[0, "产品"], [90, "洞察"], [180, "生意"], [270, "营销"]];
+  let html = "";
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2 - Math.PI / 2;
+    const long = i % 3 === 0;
+    const r1 = long ? 176 : 184, r2 = 202;
+    html += `<line x1="${230 + Math.cos(a) * r1}" y1="${230 + Math.sin(a) * r1}" x2="${230 + Math.cos(a) * r2}" y2="${230 + Math.sin(a) * r2}" stroke="#e6e6e2" stroke-width="${long ? 2 : 1}"/>`;
+  }
+  for (const [deg, text] of labels) {
+    const a = (deg - 90) * Math.PI / 180;
+    html += `<text x="${230 + Math.cos(a) * 158}" y="${230 + Math.sin(a) * 158 + 5}" fill="#f2f2ee" font-size="15" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif">${text}</text>`;
+  }
+  document.getElementById("ticks").innerHTML = html;
+})();
+
+/* ---------- film frames ---------- */
+const cases = [
+  ["assets/laneige-card.png", "兰芝 Glaze Craze", "新品上市整合营销"],
+  ["assets/wiggle-wide.png", "Wiggle Wiggle 快闪", "Campaign 战役全案"],
+  ["assets/jewelry-card.png", "香港高端珠宝品牌", "红人营销与内容营销"],
+];
+(function () {
+  const track = document.getElementById("track");
+  let h = "";
+  for (let k = 0; k < 4; k++) for (const [src, name, type] of cases) {
+    h += `<div class="frame"><img src="${src}" alt=""><div class="fcap"><b>${name}</b><i>${type}</i></div></div>`;
+  }
+  track.innerHTML = h;
+})();
+
+/* ---------- scroll interaction ---------- */
+const heroTrack = document.querySelector(".hero-track");
+const rotor = document.getElementById("rotor");
+const track = document.getElementById("track");
+const lensImgs = [...document.querySelectorAll(".lensimg")];
+const frameImgs = [...document.querySelectorAll(".frame img")];
+const hint = document.getElementById("hint");
+const nav = document.getElementById("nav");
+const params = new URLSearchParams(location.search);
+
+function heroProgress() {
+  if (params.get("p") != null) return Math.min(1, Math.max(0, Number(params.get("p"))));
+  const len = heroTrack.offsetHeight - window.innerHeight;
+  return Math.min(1, Math.max(0, window.scrollY / len));
+}
+function applyHero() {
+  const p = heroProgress();
+  rotor.setAttribute("transform", `rotate(${p * 180} 230 230)`);
+  const step = 308 * 3;
+  track.style.transform = `translateX(${118 - p * step}px)`;
+  const lb = 14 * (1 - p), fb = 8 * (1 - p);
+  const idx = Math.min(2, Math.floor(p * 2.999));
+  lensImgs.forEach((img, i) => {
+    img.classList.toggle("on", i === idx);
+    img.style.filter = `blur(${lb}px)`;
+  });
+  frameImgs.forEach(img => { img.style.filter = `blur(${fb}px)`; });
+  hint.textContent = p < 0.15 ? "滚动，对焦环从产品转到生意" : (p > 0.85 ? "已经对上生意" : "对焦中");
+  hint.style.opacity = String(1 - Math.max(0, (window.scrollY - (heroTrack.offsetHeight - window.innerHeight)) / 300));
+  nav.classList.toggle("scrolled", window.scrollY > window.innerHeight * 0.6);
+  // after the hero is fully focused, fade it out as it scrolls away so the film never sits under the nav
+  const heroEl = document.querySelector(".hero");
+  const out = Math.max(0, window.scrollY - (heroTrack.offsetHeight - window.innerHeight));
+  heroEl.style.opacity = "1";
+}
+window.addEventListener("scroll", applyHero, { passive: true });
+window.addEventListener("resize", applyHero);
+applyHero();
+if (params.get("overview") != null) { document.body.classList.add("overview"); applyHero(); }
+
+/* ---------- pale cloud background ---------- */
+(function () {
+  const cv = document.getElementById("bg");
+  const ctx = cv.getContext("2d");
+  const SW = 240, SH = 150;
+  const small = document.createElement("canvas");
+  small.width = SW; small.height = SH;
+  const sctx = small.getContext("2d");
+  const img = sctx.createImageData(SW, SH);
+
+  // smooth value noise
+  function hash(x, y, s) {
+    let n = x * 374761393 + y * 668265263 + s * 1442695041;
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+  }
+  const sm = t => t * t * (3 - 2 * t);
+  function noise(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = sm(x - xi), yf = sm(y - yi);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    return (a + (b - a) * xf) * (1 - yf) + (c + (d - c) * xf) * yf;
+  }
+  function fbm(x, y, s) {
+    return 0.6 * noise(x, y, s) + 0.3 * noise(x * 2.1, y * 2.1, s + 7) + 0.1 * noise(x * 4.3, y * 4.3, s + 13);
+  }
+
+  const base = [248, 248, 251];
+  // tinted colours of the accepted pale spectrum (kept light)
+  const sources = [
+    { c: [214, 226, 250], ax: 0.00, ay: 0.00, ph: 0.0 },   // blue, top-left
+    { c: [250, 214, 228], ax: 1.00, ay: 0.00, ph: 1.7 },   // pink, top-right
+    { c: [208, 236, 222], ax: 1.00, ay: 1.00, ph: 3.1 },   // green, bottom-right
+    { c: [220, 208, 250], ax: 0.00, ay: 1.00, ph: 4.6 },   // lilac, bottom-left
+  ];
+
+  const PERIOD = 20; // seconds for one gather -> spread -> gather cycle, repeating
+  function draw(t) {
+    const W = window.innerWidth, H = window.innerHeight;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const aspect = W / H;
+    const cyc = 0.5 - 0.5 * Math.cos((t / PERIOD) * Math.PI * 2); // 0 gathered, 1 spread
+    const spread = sm(cyc);
+    const d = img.data;
+    for (let j = 0; j < SH; j++) {
+      const v = j / (SH - 1);
+      for (let i = 0; i < SW; i++) {
+        const u = i / (SW - 1);
+        // domain warp gives cloud / water edges
+        const wx = (fbm(u * 2.2 * aspect + t * 0.012, v * 2.2, 3) - 0.5) * 0.22;
+        const wy = (fbm(u * 2.2 * aspect, v * 2.2 - t * 0.010, 9) - 0.5) * 0.22;
+        let r = base[0], g = base[1], b = base[2];
+        for (const s of sources) {
+          const dx = (u + wx - s.ax) * aspect, dy = (v + wy - s.ay);
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const breathe = 0.05 * Math.sin(t * 0.21 + s.ph);
+          const radius = 0.44 + spread * 1.62 + breathe;
+          let m = 1 - dist / radius;
+          m = Math.max(0, Math.min(1, m));
+          m = sm(m);
+          // texture inside the cloud: wisps of density
+          const tex = 0.78 + 0.44 * (fbm(u * 3.4 * aspect + s.ph, v * 3.4 + t * 0.015 * (s.ph + 1), 21) - 0.5) * 2;
+          const strength = 0.95 + 0.05 * spread;
+          const a = Math.min(1, m * tex * strength);
+          r += (s.c[0] - r) * a;
+          g += (s.c[1] - g) * a;
+          b += (s.c[2] - b) * a;
+        }
+        // overall light veil when spread, like vapour filling the room
+        const veil = spread * 0.50;
+        const vc = [222, 222, 242];
+        r += (vc[0] - r) * veil;
+        g += (vc[1] - g) * veil;
+        b += (vc[2] - b) * veil;
+        // keep the deepest tone light
+        r = Math.max(r, 214); g = Math.max(g, 212); b = Math.max(b, 226);
+        const k = (j * SW + i) * 4;
+        d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255;
+      }
+    }
+    sctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(small, 0, 0, W, H);
+  }
+
+  // The background runs on its own wall clock from page load (performance.now()),
+  // never on scroll, wheel or pointer. ?t=<seconds> only freezes one frame for screenshots.
+  const fixedT = params.get("t");
+  if (fixedT != null) { draw(Number(fixedT)); window.addEventListener("resize", () => draw(Number(fixedT))); return; }
+  const start = performance.now();
+  let last = -1;
+  function loop(now) {
+    const t = (now - start) / 1000;
+    if (t - last > 1 / 30) { draw(t); last = t; }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  window.addEventListener("resize", () => draw((performance.now() - start) / 1000));
+})();
+</script>
+
+<div class="hp" id="hp" aria-hidden="true">
+  <img alt="">
+  <div class="k"></div>
+  <b></b>
+  <p class="role"></p>
+  <div class="facts"></div>
+  <span class="go">查看案例 →</span>
+</div>
+<script>
+(() => {
+  const data = {
+    laneige: {
+      img: "assets/laneige-card.png",
+      k: "香港 · 有色唇釉精华",
+      title: "兰芝 Glaze Craze",
+      role: "参与消费者研究、本地定位、信息层级和分阶段上市规划。",
+      facts: [["大中华区", "兰芝唇品类和线下销售的增长来源"], ["第 2", "Glowpick 2026 年上半年唇彩"]]
+    },
+    wiggle: {
+      img: "assets/wiggle-wide.png",
+      k: "香港启德 AIRSIDE · 2025.07–09",
+      title: "Wiggle Wiggle 快闪",
+      role: "负责整场战役的 IMC 传播策划，执行线上互动游戏与 KOL/KOC 内容。",
+      facts: [["15万+", "3 个月累计进店人次"], ["150万+", "全网累计曝光"]]
+    },
+    jewelry: {
+      img: "assets/jewelry-card.png",
+      k: "香港 · Facebook、Instagram、小红书",
+      title: "香港高端珠宝品牌",
+      role: "官号面向香港本地消费者做年轻化，小红书红人营销面向来港游客，推动到店与咨询。",
+      facts: [["46% → 61%", "18–34 岁用户在官号互动中的占比"], ["+41%", "真实佩戴与工艺内容的分享率提升"]]
+    }
+  };
+  const hp = document.getElementById("hp");
+  const img = hp.querySelector("img");
+  const k = hp.querySelector(".k");
+  const title = hp.querySelector("b");
+  const role = hp.querySelector(".role");
+  const facts = hp.querySelector(".facts");
+  function fill(key) {
+    const d = data[key];
+    img.src = d.img;
+    k.textContent = d.k;
+    title.textContent = d.title;
+    role.textContent = d.role;
+    facts.innerHTML = d.facts.map(([n, s]) => `<div><strong>${n}</strong><span>${s}</span></div>`).join("");
+  }
+  function place(row) {
+    const thumb = row.querySelector(".thumb").getBoundingClientRect();
+    const descEl = row.querySelector("p");
+    const range = document.createRange();
+    range.selectNodeContents(descEl);
+    const textRight = Math.max(...[...range.getClientRects()].map(b => b.right));
+    const w = hp.offsetWidth;
+    const h = hp.offsetHeight;
+    let left = window.innerWidth - w - 18;
+    if (left < textRight + 14) left = textRight + 14;
+    if (left + w > window.innerWidth - 12) left = window.innerWidth - w - 12;
+    let top = thumb.top + thumb.height / 2 - h / 2;
+    top = Math.max(84, Math.min(top, window.innerHeight - h - 16));
+    hp.style.left = left + "px";
+    hp.style.top = top + "px";
+  }
+  document.querySelectorAll(".workrow[data-pop]").forEach(row => {
+    const show = () => {
+      if (window.matchMedia("(max-width: 900px)").matches) return;
+      fill(row.dataset.pop);
+      hp.classList.add("on");
+      place(row);
+    };
+    const hide = () => hp.classList.remove("on");
+    row.addEventListener("mouseenter", show);
+    row.addEventListener("mouseleave", hide);
+    row.addEventListener("focus", show);
+    row.addEventListener("blur", hide);
+  });
+  window.addEventListener("scroll", () => hp.classList.remove("on"), {passive: true});
+})();
+</script>
+
+</body>
+</html>
