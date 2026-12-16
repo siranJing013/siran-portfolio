@@ -5,11 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Siran 荆心悦</title>
 <style>
+  @font-face {
+    font-family: "Noto Serif SC";
+    src: url("assets/fonts/noto-serif-sc-regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Noto Serif SC";
+    src: url("assets/fonts/noto-serif-sc-bold.woff") format("woff");
+    font-weight: 500 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: auto; }
   html, body { background: #f8f8fb; }
   body {
-    font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    font-family: "Noto Serif SC", "Noto Serif CJK SC", serif;
     color: #141414;
     -webkit-font-smoothing: antialiased;
   }
@@ -305,6 +320,9 @@
     .workrow { grid-template-columns: 1fr; gap: 12px; padding: 24px 0; }
     .workrow h3 { font-size: 24px; }
     .thumb { width: 100%; height: auto; aspect-ratio: 26 / 15; }
+
+    .thumbwrap { width: 100%; }
+
     .capgrid { grid-template-columns: 1fr; margin-top: 28px; }
     .cap { min-height: 0; padding: 24px 22px 26px; }
     .personalgrid { grid-template-columns: 1fr; margin-top: 28px; }
@@ -435,6 +453,11 @@
     .thumb.thumb-jewelry { height: auto; aspect-ratio: 1362 / 758; }
   }
 
+
+  .thumbwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 260px; }
+  .thumbwrap .thumb { width: 100%; }
+  .casego { font-size: 14px; letter-spacing: .04em; color: #3d4a86; }
+
 </style>
 </head>
 <body>
@@ -520,19 +543,19 @@
           <div class="num">01</div>
           <h3>兰芝 Glaze Craze</h3>
           <p>新品上市整合营销。香港消费者洞察、本地定位与上市节奏。</p>
-          <img class="thumb" src="assets/laneige-card.png" alt="兰芝 Glaze Craze">
+          <span class="thumbwrap"><img class="thumb" src="assets/laneige-card.png" alt="兰芝 Glaze Craze"><span class="casego">查看案例 →</span></span>
         </a>
         <a class="workrow" href="wiggle.html" data-pop="wiggle">
           <div class="num">02</div>
           <h3>Wiggle Wiggle 快闪</h3>
           <p>Campaign 战役全案。整体传播策划，以及线上互动与创作者内容。</p>
-          <img class="thumb" src="assets/wiggle-wide.png" alt="Wiggle Wiggle 快闪">
+          <span class="thumbwrap"><img class="thumb" src="assets/wiggle-wide.png" alt="Wiggle Wiggle 快闪"><span class="casego">查看案例 →</span></span>
         </a>
         <a class="workrow" href="jewelry.html" data-pop="jewelry">
           <div class="num">03</div>
           <h3>香港高端珠宝品牌</h3>
           <p>红人营销与内容营销。小红书红人与广告投放，Facebook、Instagram 官号运营与广告投放。</p>
-          <img class="thumb thumb-jewelry" src="assets/jewelry-card-trim.png" alt="香港高端珠宝品牌">
+          <span class="thumbwrap"><img class="thumb thumb-jewelry" src="assets/jewelry-card-trim.png" alt="香港高端珠宝品牌"><span class="casego">查看案例 →</span></span>
         </a>
       </div>
     </div>
@@ -627,7 +650,7 @@
   }
   for (const [deg, text] of labels) {
     const a = (deg - 90) * Math.PI / 180;
-    html += `<text x="${230 + Math.cos(a) * 158}" y="${230 + Math.sin(a) * 158 + 5}" fill="#f2f2ee" font-size="15" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif">${text}</text>`;
+    html += `<text x="${230 + Math.cos(a) * 158}" y="${230 + Math.sin(a) * 158 + 5}" fill="#f2f2ee" font-size="15" text-anchor="middle" font-family="Noto Serif SC, Noto Serif CJK SC, serif">${text}</text>`;
   }
   document.getElementById("ticks").innerHTML = html;
 })();
@@ -852,20 +875,33 @@ if (params.get("overview") != null) { document.body.classList.add("overview"); a
     hp.style.left = left + "px";
     hp.style.top = top + "px";
   }
+  let activeRow = null;
   document.querySelectorAll(".workrow[data-pop]").forEach(row => {
     const show = () => {
       if (window.matchMedia("(max-width: 900px)").matches) return;
+      activeRow = row;
       fill(row.dataset.pop);
       hp.classList.add("on");
       place(row);
     };
-    const hide = () => hp.classList.remove("on");
+    const hide = () => {
+      activeRow = null;
+      hp.classList.remove("on");
+    };
     row.addEventListener("mouseenter", show);
     row.addEventListener("mouseleave", hide);
     row.addEventListener("focus", show);
     row.addEventListener("blur", hide);
   });
-  window.addEventListener("scroll", () => hp.classList.remove("on"), {passive: true});
+  window.addEventListener("scroll", () => {
+    if (activeRow && (activeRow.matches(":hover") || activeRow.matches(":focus"))) {
+      place(activeRow);
+      hp.classList.add("on");
+      return;
+    }
+    activeRow = null;
+    hp.classList.remove("on");
+  }, {passive: true});
 })();
 </script>
 
